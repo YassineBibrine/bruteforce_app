@@ -36,125 +36,517 @@ FEATURE_COLUMNS = [
 
 # --- CSS PERSONNALISÉ ---
 def apply_custom_css():
-    st.markdown("""
-        <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap');
-        
-        .stApp {
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f23 100%);
-            color: #FAFAFA;
+    # Load external resources (fonts + icons) in a separate markdown call
+    st.markdown(
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>'
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>',
+        unsafe_allow_html=True
+    )
+
+    # Inject all custom CSS
+    st.markdown("""<style>
+        /* ========================================
+           ROOT VARIABLES
+           ======================================== */
+        :root {
+            --bg-primary: #06080D;
+            --bg-secondary: #0C1017;
+            --bg-card: #0F1319;
+            --bg-card-hover: #141A22;
+            --border-subtle: rgba(0, 230, 180, 0.08);
+            --border-glow: rgba(0, 230, 180, 0.25);
+            --accent-primary: #00E6B4;
+            --accent-secondary: #00C9FF;
+            --accent-danger: #FF3B5C;
+            --accent-warning: #FFB020;
+            --text-primary: #E8ECF1;
+            --text-secondary: #7A8599;
+            --text-muted: #4A5568;
+            --glass-bg: rgba(12, 16, 23, 0.65);
+            --glass-border: rgba(0, 230, 180, 0.12);
+            --glow-sm: 0 0 15px rgba(0, 230, 180, 0.07);
+            --glow-md: 0 0 30px rgba(0, 230, 180, 0.1);
+            --glow-lg: 0 4px 40px rgba(0, 230, 180, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
         }
-        
-        /* Cards */
-        .metric-card {
-            background: linear-gradient(145deg, #1e1e30, #252540);
-            border: 1px solid #00FF9933;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0, 255, 153, 0.1);
+
+        /* ========================================
+           GLOBAL
+           ======================================== */
+        .stApp, [data-testid="stAppViewContainer"] {
+            background: var(--bg-primary) !important;
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
-        
-        .metric-value {
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #00FF99;
-            font-family: 'Orbitron', sans-serif;
+
+        [data-testid="stSidebar"] {
+            background: var(--bg-secondary) !important;
+            border-right: 1px solid var(--border-subtle) !important;
         }
-        
-        .metric-label {
-            font-size: 0.9rem;
-            color: #888;
-            margin-top: 5px;
+
+        [data-testid="stSidebar"] .stMarkdown p,
+        [data-testid="stSidebar"] .stMarkdown h3 {
+            color: var(--text-primary) !important;
+            font-family: 'Inter', sans-serif !important;
         }
-        
-        .metric-delta {
-            font-size: 0.8rem;
-            color: #00FF99;
-            margin-top: 5px;
+
+        /* ========================================
+           HIDE STREAMLIT DEFAULTS
+           ======================================== */
+        #MainMenu { visibility: hidden; }
+        footer { visibility: hidden; }
+        header[data-testid="stHeader"] { 
+            background: transparent !important;
+            backdrop-filter: blur(10px);
         }
-        
-        /* Feature Cards */
-        .feature-card {
-            background: linear-gradient(145deg, #1e1e30, #252540);
-            border: 1px solid #00FF9933;
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        [data-testid="stDeployButton"] { display: none !important; }
+        .stDeployButton { display: none !important; }
+        div[data-testid="stDecoration"] { display: none !important; }
+
+        /* ========================================
+           TYPOGRAPHY
+           ======================================== */
+        h1, h2, h3, h4, h5, h6,
+        .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+            font-family: 'Inter', sans-serif !important;
+            color: var(--text-primary) !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.02em;
         }
-        
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 255, 153, 0.2);
+
+        p, span, label, div {
+            font-family: 'Inter', sans-serif;
         }
-        
-        .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
-        }
-        
-        .feature-title {
-            color: #00FF99;
-            font-size: 1.2rem;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        
-        .feature-desc {
-            color: #888;
-            font-size: 0.9rem;
-        }
-        
-        /* Welcome Section */
+
+        /* ========================================
+           HERO BANNER / WELCOME BOX
+           ======================================== */
         .welcome-box {
-            background: linear-gradient(145deg, rgba(0, 255, 153, 0.1), rgba(0, 212, 170, 0.05));
-            border: 1px solid #00FF9944;
-            border-radius: 20px;
-            padding: 40px;
+            position: relative;
+            background: linear-gradient(
+                135deg,
+                rgba(0, 230, 180, 0.06) 0%,
+                rgba(0, 201, 255, 0.04) 50%,
+                rgba(0, 230, 180, 0.02) 100%
+            );
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 55px 45px;
             text-align: center;
-            margin: 30px 0;
+            margin: 20px 0 30px 0;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow:
+                var(--glow-md),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            overflow: hidden;
         }
-        
+
+        .welcome-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                var(--accent-primary) 50%,
+                transparent 100%
+            );
+            opacity: 0.4;
+        }
+
         .welcome-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 2.5rem;
-            color: #00FF99;
-            margin-bottom: 20px;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            letter-spacing: -0.03em;
         }
-        
+
         .welcome-subtitle {
-            color: #CCCCCC;
-            font-size: 1.1rem;
-            line-height: 1.8;
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            line-height: 1.9;
+            font-weight: 400;
+            max-width: 680px;
+            margin: 0 auto;
         }
-        
-        /* Section Headers */
-        h1, h2, h3 {
-            color: #00FF99;
-            font-family: 'Orbitron', sans-serif;
+
+        /* ========================================
+           METRIC CARDS
+           ======================================== */
+        .metric-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 28px 24px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--glow-sm);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
         }
-        
-        /* Hide Streamlit elements */
-        #MainMenu {visibility: hidden;}
-        footer {visibility: hidden;}
-        
-        /* Alert boxes */
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            opacity: 0.6;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--glow-lg);
+            transform: translateY(-3px);
+        }
+
+        .metric-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        .metric-label {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 500;
+        }
+
+        .metric-delta {
+            font-size: 0.78rem;
+            color: var(--accent-primary);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           NAV / FEATURE CARDS
+           ======================================== */
+        .feature-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 32px 24px 28px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 20%; right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glow);
+            box-shadow: var(--glow-lg);
+            background: var(--bg-card-hover);
+        }
+
+        .feature-card:hover::after {
+            opacity: 0.7;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, rgba(0,230,180,0.1), rgba(0,201,255,0.08));
+            border: 1px solid rgba(0,230,180,0.15);
+            color: var(--accent-primary);
+        }
+
+        .feature-icon i {
+            font-size: 1.4rem;
+        }
+
+        .feature-title {
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        /* ========================================
+           ALERT BOXES
+           ======================================== */
         .alert-success {
-            background: linear-gradient(145deg, rgba(0, 255, 153, 0.1), rgba(0, 255, 153, 0.05));
-            border-left: 4px solid #00FF99;
-            padding: 15px 20px;
-            border-radius: 0 10px 10px 0;
+            background: rgba(0, 230, 180, 0.06);
+            border-left: 3px solid var(--accent-primary);
+            padding: 16px 22px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            color: var(--text-primary);
+            font-size: 0.92rem;
         }
-        
+
         .alert-danger {
-            background: linear-gradient(145deg, rgba(255, 75, 75, 0.1), rgba(255, 75, 75, 0.05));
-            border-left: 4px solid #FF4B4B;
-            padding: 15px 20px;
-            border-radius: 0 10px 10px 0;
+            background: rgba(255, 59, 92, 0.06);
+            border-left: 3px solid var(--accent-danger);
+            padding: 16px 22px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            color: var(--text-primary);
+            font-size: 0.92rem;
         }
-        </style>
-    """, unsafe_allow_html=True)
+
+        /* ========================================
+           PAGE HEADER
+           ======================================== */
+        .page-header {
+            text-align: center;
+            padding: 25px 0 15px;
+        }
+
+        .page-header-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            letter-spacing: -0.03em;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .page-header-title i {
+            font-size: 2.2rem;
+            -webkit-text-fill-color: var(--accent-primary);
+        }
+
+        .page-header-sub {
+            color: var(--text-secondary);
+            margin-top: 8px;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .page-divider {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+            margin: 10px 0 25px;
+        }
+
+        /* ========================================
+           SECTION TITLES
+           ======================================== */
+        .section-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--text-primary);
+            margin: 20px 0 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title i {
+            color: var(--accent-primary);
+            font-size: 1.1rem;
+        }
+
+        /* ========================================
+           BUTTONS
+           ======================================== */
+        .stButton > button,
+        button[kind="primary"] {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
+            color: #06080D !important;
+            font-weight: 700 !important;
+            border: none !important;
+            border-radius: var(--radius-sm) !important;
+            padding: 0.6rem 1.6rem !important;
+            font-family: 'Inter', sans-serif !important;
+            letter-spacing: 0.02em;
+            transition: all 0.25s ease !important;
+            box-shadow: 0 2px 12px rgba(0, 230, 180, 0.2) !important;
+        }
+
+        .stButton > button:hover,
+        button[kind="primary"]:hover {
+            box-shadow: 0 4px 24px rgba(0, 230, 180, 0.35) !important;
+            transform: translateY(-1px);
+        }
+
+        /* Page links */
+        [data-testid="stPageLink"] a {
+            background: transparent !important;
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: var(--radius-sm) !important;
+            color: var(--text-secondary) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 500 !important;
+            transition: all 0.25s ease !important;
+        }
+
+        [data-testid="stPageLink"] a:hover {
+            border-color: var(--accent-primary) !important;
+            color: var(--accent-primary) !important;
+            background: rgba(0, 230, 180, 0.04) !important;
+        }
+
+        /* ========================================
+           INPUTS & WIDGETS
+           ======================================== */
+        .stSelectbox > div > div,
+        .stSlider > div,
+        .stFileUploader > div {
+            font-family: 'Inter', sans-serif !important;
+        }
+
+        [data-testid="stFileUploader"] > div {
+            border: 1px dashed var(--border-glow) !important;
+            border-radius: var(--radius-md) !important;
+            background: var(--bg-card) !important;
+        }
+
+        /* ========================================
+           EXPANDER
+           ======================================== */
+        [data-testid="stExpander"] {
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: var(--radius-md) !important;
+        }
+
+        [data-testid="stExpander"] summary span {
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 600 !important;
+            color: var(--text-primary) !important;
+        }
+
+        /* ========================================
+           DATAFRAME
+           ======================================== */
+        [data-testid="stDataFrame"] {
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: var(--radius-md) !important;
+            overflow: hidden;
+        }
+
+        /* ========================================
+           SIDEBAR CUSTOM
+           ======================================== */
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+        }
+
+        .sidebar-brand i {
+            font-size: 1.3rem;
+            color: var(--accent-primary);
+        }
+
+        .sidebar-brand span {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sidebar-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .sidebar-stat-value {
+            color: var(--accent-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* ========================================
+           MISC / STREAMLIT OVERRIDES
+           ======================================== */
+        hr {
+            border-color: var(--border-subtle) !important;
+        }
+
+        .stProgress > div > div > div {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)) !important;
+        }
+
+        [data-testid="stMetricValue"] {
+            font-family: 'JetBrains Mono', monospace !important;
+            color: var(--accent-primary) !important;
+        }
+
+        [data-testid="stMetricLabel"] {
+            font-family: 'Inter', sans-serif !important;
+            color: var(--text-secondary) !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glow);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+</style>""", unsafe_allow_html=True)
 
 
 # --- SESSION STATE INITIALIZATION ---
@@ -291,19 +683,19 @@ def plot_confusion_matrix(y_true, y_pred):
         z=cm,
         x=['Normal', 'Brute Force'],
         y=['Normal', 'Brute Force'],
-        colorscale=[[0, '#1e1e30'], [0.5, '#00AA66'], [1, '#00FF99']],
+        colorscale=[[0, '#0C1017'], [0.5, '#007A5E'], [1, '#00E6B4']],
         text=cm,
         texttemplate="%{text}",
-        textfont={"size": 20, "color": "white"},
+        textfont={"size": 20, "color": "white", "family": "Inter"},
         hoverongaps=False
     ))
     fig.update_layout(
-        title="Matrice de Confusion",
+        title=dict(text="Matrice de Confusion", font=dict(color="#E8ECF1", family="Inter", size=14)),
         xaxis_title="Prédit",
         yaxis_title="Réel",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="white"
+        font=dict(color="#7A8599", family="Inter")
     )
     return fig
 
@@ -317,16 +709,18 @@ def plot_precision_recall_curve(y_true, y_proba):
         x=recalls, y=precisions,
         mode='lines',
         name='PR Curve',
-        line=dict(color='#00FF99', width=3),
+        line=dict(color='#00E6B4', width=3),
         fill='tozeroy',
-        fillcolor='rgba(0, 255, 153, 0.1)'
+        fillcolor='rgba(0, 230, 180, 0.08)'
     ))
     fig.update_layout(
-        title="Courbe Precision-Recall",
+        title=dict(text="Courbe Precision-Recall", font=dict(color="#E8ECF1", family="Inter", size=14)),
         xaxis_title="Recall",
         yaxis_title="Precision",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font_color="white"
+        font=dict(color="#7A8599", family="Inter"),
+        xaxis=dict(gridcolor="rgba(0,230,180,0.05)"),
+        yaxis=dict(gridcolor="rgba(0,230,180,0.05)")
     )
     return fig
