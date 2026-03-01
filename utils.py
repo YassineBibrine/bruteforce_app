@@ -39,7 +39,8 @@ def apply_custom_css():
     # Load external resources (fonts + icons) in a separate markdown call
     st.markdown(
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>'
-        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>',
+        '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>'
+        '<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>',
         unsafe_allow_html=True
     )
 
@@ -82,15 +83,11 @@ def apply_custom_css():
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        [data-testid="stSidebar"] {
-            background: var(--bg-secondary) !important;
-            border-right: 1px solid var(--border-subtle) !important;
-        }
-
-        [data-testid="stSidebar"] .stMarkdown p,
-        [data-testid="stSidebar"] .stMarkdown h3 {
-            color: var(--text-primary) !important;
-            font-family: 'Inter', sans-serif !important;
+        [data-testid="stSidebar"],
+        [data-testid="collapsedControl"],
+        button[kind="headerNoPadding"] {
+            display: none !important;
+            visibility: hidden !important;
         }
 
         /* ========================================
@@ -117,8 +114,21 @@ def apply_custom_css():
             letter-spacing: -0.02em;
         }
 
-        p, span, label, div {
+        /* Scoped font: only custom classes and safe Streamlit text elements */
+        .welcome-title, .welcome-subtitle,
+        .page-header-title, .page-header-sub,
+        .section-title, .feature-title, .feature-desc,
+        .metric-value, .metric-label, .metric-delta,
+        .sidebar-brand span, .sidebar-stat-label, .sidebar-stat-value,
+        .alert-success, .alert-danger {
             font-family: 'Inter', sans-serif;
+        }
+
+        /* Restore Streamlit native icons where possible */
+        span.material-symbols-rounded,
+        span[data-baseweb="icon"] {
+            font-family: 'Material Symbols Rounded' !important;
+            -webkit-text-fill-color: initial !important;
         }
 
         /* ========================================
@@ -135,7 +145,7 @@ def apply_custom_css():
             border: 1px solid var(--glass-border);
             border-radius: var(--radius-xl);
             padding: 55px 45px;
-            text-align: center;
+            text-align: center !important;
             margin: 20px 0 30px 0;
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -143,6 +153,10 @@ def apply_custom_css():
                 var(--glow-md),
                 inset 0 1px 0 rgba(255, 255, 255, 0.04);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
         .welcome-box::before {
@@ -177,7 +191,9 @@ def apply_custom_css():
             line-height: 1.9;
             font-weight: 400;
             max-width: 680px;
-            margin: 0 auto;
+            margin: 0 auto !important;
+            text-align: center !important;
+            width: 100%;
         }
 
         /* ========================================
@@ -458,10 +474,40 @@ def apply_custom_css():
             border-radius: var(--radius-md) !important;
         }
 
-        [data-testid="stExpander"] summary span {
+        /* Style the expander summary text */
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] summary > span > span:last-child {
             font-family: 'Inter', sans-serif !important;
             font-weight: 600 !important;
             color: var(--text-primary) !important;
+        }
+
+        /* Hide the broken native Material icon completely */
+        [data-testid="stExpanderToggleIcon"] {
+            visibility: hidden !important;
+            position: relative;
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+
+        /* Replace with a FontAwesome chevron */
+        [data-testid="stExpanderToggleIcon"]::before {
+            visibility: visible;
+            font-family: 'Font Awesome 6 Free' !important;
+            font-weight: 900;
+            content: '\f078';  /* fa-chevron-down */
+            color: var(--accent-primary);
+            font-size: 0.85rem;
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.3s ease;
+        }
+
+        /* Rotate chevron when expanded */
+        [data-testid="stExpander"][open] [data-testid="stExpanderToggleIcon"]::before {
+            transform: translateY(-50%) rotate(180deg);
         }
 
         /* ========================================
